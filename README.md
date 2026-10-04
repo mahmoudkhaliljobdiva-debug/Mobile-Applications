@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# Photo Resizer - app-01
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The first application in the 30-app portfolio. An Android-first, offline photo resizer built with Expo SDK 57, Expo Router, and strict TypeScript.
 
-## Get started
+## Features
 
-1. Install dependencies
+- System photo picker; originals remain unchanged.
+- Proportional custom width (1-4096 px) and 640/1080/1920 presets.
+- Bounded output allocation (16 megapixels maximum).
+- JPEG quality selection or PNG with transparency.
+- Preview and Android share-sheet export.
+- Light/dark theme, safe areas, keyboard scrolling, loading and error states.
 
-   ```bash
-   npm install
-   ```
+Photos and exports are temporary cache files until exported to a destination chosen in the share sheet. There is no persistent history, server, account, analytics, or advertising. Closing the app starts a fresh session.
 
-2. Start the app
+## Development and checks
 
-   ```bash
-   npx expo start
-   ```
+Requires Node 22.13 or newer.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npm start
+npm run typecheck
+npm run lint
+npm test
+npm run doctor
+npm run check:dependencies
+npm run export:android
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+On PowerShell systems with script restrictions, use npm.cmd and npx.cmd.
 
-### Other setup steps
+## Android builds
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Provisional identity: Photo Resizer, com.mahmoudkhalil.photoresizer, version 1.0.0, versionCode 1. Confirm the package before the first Play upload; it becomes permanent for that listing.
 
-## Learn more
+Production profile produces a Play Store AAB; preview profile produces an APK for device testing. No signing key or EAS project ID is committed. EAS account login, project linkage and Android signing must be configured before a native build.
 
-To learn more about developing your project with Expo, look at the following resources:
+```sh
+npx eas-cli@24.10.0 login
+npx eas-cli@24.10.0 init
+npm run build:android
+npx eas-cli@24.10.0 build --platform android --profile preview
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Cloud builds upload the project to Expo. The production cloud build was stopped by automatic approval review pending explicit authorization for that upload. No AAB or APK has been generated; an Android JS bundle is not a signed app.
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+See RELEASE.md for remaining release checks. No physical-device test has been performed.

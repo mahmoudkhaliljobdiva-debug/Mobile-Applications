@@ -2,7 +2,7 @@
 
 ## Before release
 
-1. Authorize source/assets upload to Expo EAS, log into the intended Expo account, run EAS init, and review its owner/project linkage.
+1. Source/assets upload to Expo EAS is authorized. Log into the intended Expo account, run EAS init from app-01, and review its owner/project linkage. Use a different EAS project from app-00.
 2. Configure the intended Android signing credentials and build the production AAB. Store signing material outside Git.
 3. Build a preview APK or use a Play internal testing track for the Galaxy A52s test below.
 4. Confirm the provisional package com.mahmoudkhalil.photoresizer and app name before first upload. Increment versionCode for later uploads.

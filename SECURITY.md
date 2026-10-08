@@ -1,6 +1,6 @@
 # Dependency security review
 
-The final npm audit reported 31 advisories: 19 high and 12 moderate. No critical advisories were reported. Compatible npm audit fixes were attempted; the remaining proposed top-level fixes change major versions, including incompatible Expo and React Native downgrades. No forced fixes or major framework upgrades were applied.
+The final workspace npm audit reported 30 advisories: 18 high and 12 moderate. No critical advisories were reported. Compatible npm audit fixes were attempted; the remaining proposed top-level fixes change major versions, including incompatible Expo and React Native downgrades. No forced fixes or major framework upgrades were applied.
 
 Affected underlying packages include:
 

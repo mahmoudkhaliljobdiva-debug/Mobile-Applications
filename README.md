@@ -1,48 +1,20 @@
-# Photo Resizer - app-01
+# Mobile Applications
 
-The first application in the 30-app portfolio. An Android-first, offline photo resizer built with Expo SDK 57, Expo Router, and strict TypeScript.
+- app-00: Unit Converter and reference application.
+- app-01: Photo Resizer.
+- shared: @mobile-apps/core, reusable UI and theme.
 
-## Features
-
-- System photo picker; originals remain unchanged.
-- Proportional custom width (1-4096 px) and 640/1080/1920 presets.
-- Bounded output allocation (16 megapixels maximum).
-- JPEG quality selection or PNG with transparency.
-- Preview and Android share-sheet export.
-- Light/dark theme, safe areas, keyboard scrolling, loading and error states.
-
-Photos and exports are temporary cache files until exported to a destination chosen in the share sheet. There is no persistent history, server, account, analytics, or advertising. Closing the app starts a fresh session.
-
-## Development and checks
-
-Requires Node 22.13 or newer.
+Install once at this directory with npm ci. Start each app independently:
 
 ```sh
-npm ci
-npm start
-npm run typecheck
-npm run lint
-npm test
-npm run doctor
-npm run check:dependencies
-npm run export:android
+cd app-00
+npx expo start
 ```
 
-On PowerShell systems with script restrictions, use npm.cmd and npx.cmd.
+Or run the same command from app-01. Root shortcuts are npm run start:00 and npm run start:01. On PowerShell with script restrictions, use npm.cmd and npx.cmd.
 
-## Android builds
+Run npm run check at the root. Each app also provides doctor, check:dependencies and export:android scripts. See ARCHITECTURE.md for package boundaries and adding future apps.
 
-Provisional identity: Photo Resizer, com.mahmoudkhalil.photoresizer, version 1.0.0, versionCode 1. Confirm the package before the first Play upload; it becomes permanent for that listing.
+Android identities are com.mahmoudkhalil.unitconverter and com.mahmoudkhalil.photoresizer. Versions and EAS builds are independent. Each app's production profile produces an AAB; preview produces an APK. EAS authentication and separate project linkage/signing are required. No Play submission or physical device verification has been performed.
 
-Production profile produces a Play Store AAB; preview profile produces an APK for device testing. No signing key or EAS project ID is committed. EAS account login, project linkage and Android signing must be configured before a native build.
-
-```sh
-npx eas-cli@24.10.0 login
-npx eas-cli@24.10.0 init
-npm run build:android
-npx eas-cli@24.10.0 build --platform android --profile preview
-```
-
-Cloud builds upload the project to Expo. The production cloud build was stopped by automatic approval review pending explicit authorization for that upload. No AAB or APK has been generated; an Android JS bundle is not a signed app.
-
-See RELEASE.md for remaining release checks. No physical-device test has been performed.
+The inactive original root Expo starter and apps/photo-resizer starter are preserved locally and excluded from the active workspace. They are not part of either application's build. Backups are in ignored .workspace-backup/.

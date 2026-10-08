@@ -33,10 +33,21 @@ yarn-error.*
 # local env files
 .env*
 !.env.example
-credentials.json
-/release/
+**/credentials.json
 *.aab
 *.apk
+.workspace-backup/
+/src/
+/assets/
+/scripts/
+/apps/
+/app.json
+/tsconfig.json
+**/dist/
+**/.expo/
+**/expo-env.d.ts
+**/android/
+**/ios/
 
 # typescript
 *.tsbuildinfo

@@ -3,6 +3,8 @@ name: Build PDF Studio APK
 on:
   push:
     branches: [feature/app-02-pdf-glass]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

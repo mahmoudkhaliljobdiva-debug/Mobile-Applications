@@ -5,11 +5,13 @@
   "workspaces": [
     "app-00",
     "app-01",
+    "app-02",
     "shared"
   ],
   "scripts": {
     "check": "npm run typecheck --workspaces --if-present && npm run lint --workspaces --if-present && npm test --workspaces --if-present",
     "start:00": "npm start --workspace app-00",
-    "start:01": "npm start --workspace app-01"
+    "start:01": "npm start --workspace app-01",
+    "start:02": "npm start --workspace app-02"
   }
 }

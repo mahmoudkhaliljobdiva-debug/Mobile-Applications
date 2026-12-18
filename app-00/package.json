@@ -19,7 +19,9 @@
     "react-native-screens": "~4.26.0",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.10.1",
-    "@mobile-apps/core": "1.0.0"
+    "@mobile-apps/core": "1.0.0",
+    "expo-blur": "~57.0.3",
+    "expo-linear-gradient": "~57.0.2"
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
@@ -39,7 +41,8 @@
     "check:dependencies": "expo install --check",
     "doctor": "expo-doctor",
     "build:android": "npx eas-cli@24.10.0 build --platform android --profile production",
-    "export:android": "expo export --platform android"
+    "export:android": "expo export --platform android",
+    "build:apk": "npx eas-cli@24.10.0 build --platform android --profile preview"
   },
   "private": true
 }

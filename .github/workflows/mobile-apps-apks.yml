@@ -1,0 +1,107 @@
+name: Build and publish mobile test APKs
+
+on:
+  push:
+    branches:
+      - feature/app-00-hub
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build test APK for ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: app-00
+            apk: app-00-hub.apk
+          - app: app-01
+            apk: app-01-photo-resizer.apk
+          - app: app-02
+            apk: app-02-pdf-studio.apk
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install npm workspace packages
+        run: npm install --no-audit --no-fund
+      - name: TypeScript checks
+        run: npm run typecheck --workspace ${{ matrix.app }}
+      - name: Lint checks
+        run: npm run lint --workspace ${{ matrix.app }}
+      - name: Unit tests
+        run: npm test --workspace ${{ matrix.app }}
+      - name: Expo Android prebuild
+        working-directory: ${{ matrix.app }}
+        run: npx expo prebuild --platform android --non-interactive --no-install
+      - name: Build standalone Android test APK
+        working-directory: ${{ matrix.app }}/android
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Copy APK to upload folder
+        run: |
+          mkdir -p artifacts
+          APK="$(find "${{ matrix.app }}/android/app/build/outputs/apk/release" -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          cp "$APK" "artifacts/${{ matrix.apk }}"
+      - name: Preserve test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-apk-${{ matrix.app }}
+          path: artifacts/${{ matrix.apk }}
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish download links to GitHub prerelease
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout catalog
+        uses: actions/checkout@v4
+      - name: Fetch all test APKs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-apk-*
+          merge-multiple: true
+          path: artifacts
+      - name: Publish or refresh prerelease assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: mobile-apps-testing-v1
+        run: |
+          set -euo pipefail
+          test -f artifacts/app-00-hub.apk
+          test -f artifacts/app-01-photo-resizer.apk
+          test -f artifacts/app-02-pdf-studio.apk
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" \
+              --title "Mobile Apps — Android test builds" \
+              --notes "Test APKs for app-00 Mobile Apps Hub, app-01 Photo Resizer, and app-02 PDF Studio. These are prerelease builds for personal testing; Android requires user approval for installation. Do not use for Play Store distribution." \
+              --prerelease
+          fi
+          gh release upload "$TAG" \
+            artifacts/app-00-hub.apk \
+            artifacts/app-01-photo-resizer.apk \
+            artifacts/app-02-pdf-studio.apk \
+            app-catalog.json --clobber

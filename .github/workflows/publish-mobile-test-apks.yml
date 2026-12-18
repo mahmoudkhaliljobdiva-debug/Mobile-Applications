@@ -1,0 +1,53 @@
+name: Publish verified mobile APK artifacts
+
+on:
+  push:
+    branches: [feature/app-00-hub]
+    paths:
+      - '.github/workflows/publish-mobile-test-apks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get successful Hub and Photo Resizer APK artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p release
+          gh run download 50304641512 --name test-apk-app-00 --dir release
+          gh run download 50304641512 --name test-apk-app-01 --dir release
+      - name: Get successful PDF Studio APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run download 50304493663 --name test-apk-app-02 --dir release
+      - name: Publish prerelease APK downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: mobile-apps-testing-v1
+        run: |
+          set -euo pipefail
+          test -s release/app-00-hub.apk
+          test -s release/app-01-photo-resizer.apk
+          test -s release/app-02-pdf-studio.apk
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" \
+              --title "Mobile Apps — Android test builds" \
+              --notes "Android test builds of Mobile Apps Hub, Photo Resizer, and PDF Studio. Install only on devices you control. These are prerelease APKs; not Play Store-signed releases." \
+              --prerelease
+          fi
+          gh release upload "$TAG" \
+            release/app-00-hub.apk \
+            release/app-01-photo-resizer.apk \
+            release/app-02-pdf-studio.apk \
+            app-catalog.json --clobber

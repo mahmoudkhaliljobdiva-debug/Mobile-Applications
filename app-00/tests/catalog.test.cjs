@@ -1,12 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const vm = require('node:vm');
 const ts = require('typescript');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../src/lib/app-catalog.ts'), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const result = { exports: {} };
-vm.runInThisContext('(function(module, exports) {' + compiled.outputText + '\\n})')(result, result.exports);
+new Function('module', 'exports', compiled.outputText)(result, result.exports);
 const { validateManifest, APP_CATALOG } = result.exports;
 test('catalog has unique app identifiers and download asset names', () => {
   assert.equal(new Set(APP_CATALOG.map(a => a.id)).size, APP_CATALOG.length);

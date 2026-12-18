@@ -74,7 +74,7 @@ export default function HubScreen() {
     } finally { setLoading(false); }
   }, []);
   useEffect(() => {
-    void scan(); void refresh();
+    void Promise.resolve().then(() => { void scan(); void refresh(); });
     const listener = AppState.addEventListener('change', next => {
       if (next === 'active') { void scan(); void refresh(); }
     });

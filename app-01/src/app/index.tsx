@@ -3,7 +3,7 @@ import {
   ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput,
   View, useColorScheme,
 } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { Asset, requestPermissionsAsync } from 'expo-media-library';
@@ -39,10 +39,10 @@ const icons: Record<CropMode,string> = {
 };
 const TARGET_OPTIONS = [null,500*1024,1024*1024,2*1024*1024,5*1024*1024];
 const isMask = (mode:CropMode) => !['none','free','rectangle','square'].includes(mode);
-function Glass({children,palette}:{children:React.ReactNode;palette:Palette}) {
+function Glass({children,palette,backgroundRef}:{children:React.ReactNode;palette:Palette;backgroundRef:React.RefObject<View|null>}) {
   return (
     <View style={[styles.card,{borderColor:palette.border,backgroundColor:palette.surface}]}>
-      <BlurView intensity={30} tint={palette === DARK ? 'dark' : 'light'} pointerEvents="none" style={StyleSheet.absoluteFill}/>
+      <BlurView intensity={30} blurMethod="dimezisBlurViewSdk31Plus" blurTarget={backgroundRef} tint={palette === DARK ? 'dark' : 'light'} pointerEvents="none" style={StyleSheet.absoluteFill}/>
       <View style={styles.cardBody}>{children}</View>
     </View>
   );
@@ -101,6 +101,7 @@ export default function PhotoResizer() {
   const [notice,setNotice]=useState('');
   const lock=useRef(false);
   const maskRef=useRef<View|null>(null);
+  const blurTargetRef=useRef<View|null>(null);
 
   function changed() {setOutput(null);setNotice('');}
   async function perform(action:()=>Promise<void>) {
@@ -195,9 +196,13 @@ export default function PhotoResizer() {
   }
   const savedPercent=original?.fileSize&&output?.bytes
     ?Math.round((1-output.bytes/original.fileSize)*100):null;
-  return <LinearGradient colors={[...palette.gradient]} style={styles.root} start={{x:0,y:0}} end={{x:1,y:1}}>
-    <View pointerEvents="none" style={[styles.orb,{top:-90,right:-110,backgroundColor:'#4465B5'}]}/>
-    <View pointerEvents="none" style={[styles.orb,{top:470,left:-135,backgroundColor:'#7C4DAC'}]}/>
+  return <View style={styles.root}>
+    <BlurTargetView ref={blurTargetRef} style={StyleSheet.absoluteFill}>
+      <LinearGradient colors={[...palette.gradient]} style={styles.root} start={{x:0,y:0}} end={{x:1,y:1}}>
+        <View pointerEvents="none" style={[styles.orb,{top:-90,right:-110,backgroundColor:'#4465B5'}]}/>
+        <View pointerEvents="none" style={[styles.orb,{top:470,left:-135,backgroundColor:'#7C4DAC'}]}/>
+      </LinearGradient>
+    </BlurTargetView>
     <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.scroll,{paddingTop:insets.top+22,paddingBottom:insets.bottom+35}]}>
       <View style={styles.heroHeader}>
@@ -206,7 +211,7 @@ export default function PhotoResizer() {
         <Text style={[styles.description,{color:palette.subtext}]}>Resize beautifully. Cut anything. Keep every memory.</Text>
       </View>
 
-      <Glass palette={palette}>
+      <Glass palette={palette} backgroundRef={blurTargetRef}>
         <View style={styles.sectionRow}>
           <View style={[styles.bigIcon,{backgroundColor:'#707DDF'}]}><Text style={styles.bigIconText}>◈</Text></View>
           <View style={{flex:1,gap:4}}>
@@ -220,7 +225,7 @@ export default function PhotoResizer() {
           palette={palette} primary disabled={busy}/>
       </Glass>
       {!working ? (
-        <Glass palette={palette}>
+        <Glass palette={palette} backgroundRef={blurTargetRef}>
           <Text style={[styles.title,{color:palette.text}]}>Everything you need in one place</Text>
           <Text style={[styles.description,{color:palette.subtext}]}>
             Reduce image file size, draw your own cut, use circle or other shapes, rotate, compare, and save a transparent PNG.
@@ -232,7 +237,7 @@ export default function PhotoResizer() {
             <Text style={[styles.sectionTitle,{color:palette.text}]}>Your canvas</Text>
             <Text style={[styles.overline,{color:palette.accent}]}>{rotation}° ROTATION</Text>
           </View>
-          <Glass palette={palette}>
+          <Glass palette={palette} backgroundRef={blurTargetRef}>
             {output && <View style={styles.row}>
               <Chip label="Original" selected={before} onPress={()=>setBefore(true)} palette={palette}/>
               <Chip label="Result" selected={!before} onPress={()=>setBefore(false)} palette={palette}/>
@@ -255,7 +260,7 @@ export default function PhotoResizer() {
           </Glass>
 
           <View style={styles.sectionRow}><Text style={[styles.sectionTitle,{color:palette.text}]}>Crop & shapes</Text></View>
-          <Glass palette={palette}>
+          <Glass palette={palette} backgroundRef={blurTargetRef}>
             <Text style={[styles.description,{color:palette.subtext}]}>Choose a shape, then move or resize the selection. Select Custom Cut to draw a freeform outline.</Text>
             <View style={styles.row}>{SHAPE_MODES.map(value=>
               <Chip key={value} label={icons[value]+' '+LABELS[value]} selected={mode===value}
@@ -295,7 +300,7 @@ export default function PhotoResizer() {
           </Glass>
 
           <View style={styles.sectionRow}><Text style={[styles.sectionTitle,{color:palette.text}]}>Resize & quality</Text></View>
-          <Glass palette={palette}>
+          <Glass palette={palette} backgroundRef={blurTargetRef}>
             <Field label="Output width" unit="px" value={width} onChange={v=>{setWidth(v);changed();}} palette={palette}/>
             <View style={styles.row}>{[25,50,75,100].map(p=>
               <Chip key={p} label={p+'%'} selected={false} palette={palette}
@@ -318,7 +323,7 @@ export default function PhotoResizer() {
           </Glass>
 
           <View style={styles.sectionRow}><Text style={[styles.sectionTitle,{color:palette.text}]}>Smart compression</Text></View>
-          <Glass palette={palette}>
+          <Glass palette={palette} backgroundRef={blurTargetRef}>
             <Text style={[styles.description,{color:palette.subtext}]}>Choose a file-size goal. We balance quality and dimensions, starting fresh from your selected photo.</Text>
             <View style={styles.row}>{TARGET_OPTIONS.map(v=>
               <Chip key={v??0} label={v===null?'Off':formatBytes(v)} selected={target===v}
@@ -337,7 +342,7 @@ export default function PhotoResizer() {
           <Action label={busy?'Processing image…':'✦  Generate edited photo'}
             primary palette={palette} disabled={busy||!dimensions} onPress={processPhoto}/>
           {busy&&<ActivityIndicator size="large" color={palette.accent}/>}
-          {output&&<Glass palette={palette}>
+          {output&&<Glass palette={palette} backgroundRef={blurTargetRef}>
             <View style={styles.sectionRow}>
               <Text style={[styles.title,{color:palette.text}]}>✓ Your photo is ready</Text>
               <Text style={[styles.muted,{color:palette.accent}]}> {output.format.toUpperCase()}</Text>
@@ -362,7 +367,7 @@ export default function PhotoResizer() {
       {!!notice&&<Text accessibilityLiveRegion="polite" style={[styles.notification,{color:palette.text,backgroundColor:palette.surface,borderColor:palette.border}]}>{notice}</Text>}
       <Text style={[styles.footer,{color:palette.subtext}]}>PRIVACY FIRST · OFFLINE EDITING · YOUR ORIGINAL IS SAFE</Text>
     </ScrollView>
-  </LinearGradient>;
+  </View>;
 }
 const styles=StyleSheet.create({
   root:{flex:1},

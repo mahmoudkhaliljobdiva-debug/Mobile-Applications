@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adjustedBounds, INITIAL_BOUNDS, selectionBounds, shapePath, outputDimensions,
-  formatBytes, pathClosed, normalizedInput } from '../src/utils/crop.ts';
+  formatBytes, pathClosed, normalizedInput, resizeSelection } from '../src/utils/crop.ts';
 
 test('adjusted selection remains in normalized image bounds', () => {
   const b = adjustedBounds(INITIAL_BOUNDS, 9, -9, 0.5);
@@ -37,4 +37,13 @@ test('size display and width validation', () => {
   assert.equal(formatBytes(1024), '1.0 KB');
   assert.equal(normalizedInput('1080'), 1080);
   assert.equal(normalizedInput('-5'), null);
+});
+
+test('free crop dimensions can be adjusted independently', () => {
+  const changed = resizeSelection(INITIAL_BOUNDS, 'width', -0.2);
+  assert.equal(changed.width < INITIAL_BOUNDS.width, true);
+  assert.equal(changed.height, INITIAL_BOUNDS.height);
+  const taller = resizeSelection(changed, 'height', 0.15);
+  assert.equal(taller.width, changed.width);
+  assert.ok(taller.y >= 0 && taller.y + taller.height <= 1);
 });

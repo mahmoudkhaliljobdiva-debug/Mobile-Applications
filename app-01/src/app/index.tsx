@@ -14,7 +14,7 @@ import { ShapeCanvas } from '../components/shape-canvas';
 import { bytesAt, exportPhoto, rotateFromOriginal, type Photo, type ExportPhoto, type PhotoFormat } from '../features/image-processing';
 import {
   INITIAL_BOUNDS, adjustedBounds, formatBytes, normalizedInput, outputDimensions, pathClosed,
-  selectionBounds, SHAPE_MODES, type Bounds, type CropMode, type Point,
+  selectionBounds, resizeSelection, SHAPE_MODES, type Bounds, type CropMode, type Point,
 } from '../utils/crop';
 
 const DARK = {
@@ -267,6 +267,16 @@ export default function PhotoResizer() {
                 onPress={()=>{setChosen(adjustedBounds(chosen,0,0,0.87));changed();}}/>
               <Chip label="Center" selected={false} palette={palette}
                 onPress={()=>{setChosen(INITIAL_BOUNDS);changed();}}/>
+            </View>}
+            {['free','rectangle','oval','rounded'].includes(mode)&&<View style={styles.row}>
+              <Chip label="↔ Wider" selected={false} palette={palette}
+                onPress={()=>{setChosen(resizeSelection(chosen,'width',0.1));changed();}}/>
+              <Chip label="↔ Narrower" selected={false} palette={palette}
+                onPress={()=>{setChosen(resizeSelection(chosen,'width',-0.1));changed();}}/>
+              <Chip label="↕ Taller" selected={false} palette={palette}
+                onPress={()=>{setChosen(resizeSelection(chosen,'height',0.1));changed();}}/>
+              <Chip label="↕ Shorter" selected={false} palette={palette}
+                onPress={()=>{setChosen(resizeSelection(chosen,'height',-0.1));changed();}}/>
             </View>}
             {mode==='custom'&&<View style={styles.row}>
               <Chip label={closed?'✓ Path closed':'✓ Close path'} selected={closed} palette={palette}

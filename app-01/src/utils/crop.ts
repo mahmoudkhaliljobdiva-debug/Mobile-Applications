@@ -24,6 +24,15 @@ export function adjustedBounds(previous: Bounds, dx: number, dy: number, scale =
     width, height,
   };
 }
+export function resizeSelection(previous: Bounds, axis: 'width' | 'height', amount: number): Bounds {
+  const width = axis === 'width' ? clamp(previous.width + amount, 0.12, 1) : previous.width;
+  const height = axis === 'height' ? clamp(previous.height + amount, 0.12, 1) : previous.height;
+  return {
+    x: clamp(previous.x + (previous.width - width) / 2, 0, 1 - width),
+    y: clamp(previous.y + (previous.height - height) / 2, 0, 1 - height),
+    width, height,
+  };
+}
 export function selectionBounds(mode: CropMode, chosen: Bounds, imgW: number, imgH: number, points: Point[]): Bounds {
   if (mode === 'none') return { x: 0, y: 0, width: 1, height: 1 };
   if (mode === 'custom') {

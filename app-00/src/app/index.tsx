@@ -167,6 +167,7 @@ export default function HubScreen() {
   }
 
   const ready = APP_CATALOG.filter(a => release.apps[a.id].downloadUrl !== null).length;
+  const isDownloading = update !== null && update.phase !== 'awaiting';
   return (
     <LinearGradient colors={[...palette.gradient]} style={styles.root} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
       <View pointerEvents="none" style={[styles.orb, { top: -35, right: -95, backgroundColor: palette.topGlow }]} />
@@ -213,7 +214,7 @@ export default function HubScreen() {
             then Android opens the installation confirmation automatically.
           </Text>
           <Action label={hubHasUpdate ? '↻ Update App 00' : 'Check App 00 updates'} palette={palette}
-            primary disabled={updateRunning.current} onPress={updateHub} />
+            primary disabled={isDownloading} onPress={updateHub} />
           {update?.id === 'app-00' && <DownloadProgressBar progress={update.progress} phase={update.phase} palette={palette} />}
         </Frosted>
 
@@ -270,7 +271,7 @@ export default function HubScreen() {
                 </View>}
                 <View style={{ flex: 1 }}>
                   <Action label={installed[app.id] ? '↻ Update' : 'Install'} palette={palette}
-                    primary disabled={!available || updateRunning.current}
+                    primary disabled={!available || isDownloading}
                     onPress={() => updateApp(latest)} />
                 </View>
               </View>

@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { BlurView } from 'expo-blur';
+import * as Application from 'expo-application';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spacing } from '@mobile-apps/core';
 import { APP_CATALOG, RELEASE_PAGE_URL, type AppInfo, type InstalledAppId } from '../lib/app-catalog';
 import { emptyRelease, fetchLatestRelease, type AvailableApp } from '../lib/release-service';
+import { clearOldUpdateFiles, openSystemInstaller, prepareUpdate, type UpdatePackage, type UpdateProgress } from '../lib/update-download';
+import { isNewerVersion, safeVersionCode, type UpdatableId } from '../lib/update-utils';
 
 const themes = {
   dark: {
@@ -47,6 +50,30 @@ function Action({ label, onPress, palette, primary = false, disabled = false }: 
     </Pressable>
   );
 }
+type UpdatePhase = 'downloading' | 'installing' | 'awaiting';
+type UpdateState = { id: UpdatableId; phase: UpdatePhase; progress: UpdateProgress };
+function DownloadProgressBar({ progress, phase, palette }: { progress: UpdateProgress; phase: UpdatePhase; palette: Palette }) {
+  const progressValue = progress.percent ?? 0;
+  const heading = phase === 'downloading'
+    ? progress.percent === null ? 'Downloading update…' : 'Downloading… ' + progress.percent + '%'
+    : phase === 'installing' ? 'Downloaded. Opening Android installer…'
+      : 'Installer opened · approve the update in Android';
+  return (
+    <View style={styles.progressWrap}>
+      <View style={styles.headerRow}>
+        <Text style={[styles.progressLabel, { color: palette.text }]}>{heading}</Text>
+        <Text style={[styles.small, { color: palette.secondary }]}>
+          {progress.total
+            ? (progress.written / 1024 / 1024).toFixed(1) + ' / ' + (progress.total / 1024 / 1024).toFixed(1) + ' MB'
+            : progress.written > 0 ? (progress.written / 1024 / 1024).toFixed(1) + ' MB' : ''}
+        </Text>
+      </View>
+      <View style={[styles.progressTrack, { backgroundColor: palette.subtle, borderColor: palette.border }]}>
+        <View style={[styles.progressFill, { width: progress.percent === null ? '12%' : (progressValue + '%') as `${number}%` }]} />
+      </View>
+    </View>
+  );
+}
 async function checkScheme(scheme: string) {
   try { return await Linking.canOpenURL(scheme); } catch { return false; }
 }
@@ -58,6 +85,13 @@ export default function HubScreen() {
   const [installed, setInstalled] = useState<Record<InstalledAppId, boolean>>({ 'app-01': false, 'app-02': false });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('Checking the latest builds…');
+  const [update, setUpdate] = useState<UpdateState | null>(null);
+  const [updateMessage, setUpdateMessage] = useState<string | null>(null);
+  const updateRunning = useRef(false);
+  const installedHubCode = Application.applicationId === 'com.mahmoudkhalil.unitconverter'
+    ? safeVersionCode(Application.nativeBuildVersion) : null;
+  const hubHasUpdate = isNewerVersion(installedHubCode, release.hub.versionCode)
+    && release.hub.downloadUrl !== null;
 
   const scan = useCallback(async () => {
     const [photo, pdf] = await Promise.all([checkScheme(APP_CATALOG[0].scheme), checkScheme(APP_CATALOG[1].scheme)]);
@@ -74,6 +108,7 @@ export default function HubScreen() {
     } finally { setLoading(false); }
   }, []);
   useEffect(() => {
+    void clearOldUpdateFiles().catch(() => undefined);
     void Promise.resolve().then(() => { void scan(); void refresh(); });
     const listener = AppState.addEventListener('change', next => {
       if (next === 'active') { void scan(); void refresh(); }
@@ -86,15 +121,46 @@ export default function HubScreen() {
       Alert.alert('App not found', 'Download and install ' + item.name + ', then try again.');
     }
   }
-  function download(item: AvailableApp) {
+  function beginUpdate(item: UpdatePackage) {
+    if (updateRunning.current) return;
+    updateRunning.current = true;
+    setUpdateMessage(null);
+    setUpdate({ id: item.id, phase: 'downloading', progress: { written: 0, total: item.sizeBytes, percent: 0 } });
+    void (async () => {
+      try {
+        const uri = await prepareUpdate(item, progress => {
+          setUpdate({ id: item.id, phase: 'downloading', progress });
+        });
+        setUpdate({ id: item.id, phase: 'installing', progress: { written: item.sizeBytes ?? 1, total: item.sizeBytes, percent: 100 } });
+        await openSystemInstaller(uri);
+        setUpdate({ id: item.id, phase: 'awaiting', progress: { written: item.sizeBytes ?? 1, total: item.sizeBytes, percent: 100 } });
+        setUpdateMessage('Android handles installation confirmation. You can return and retry without downloading the APK again.');
+      } catch (error) {
+        setUpdate(null);
+        const message = error instanceof Error ? error.message : 'Could not prepare this update.';
+        setUpdateMessage(message);
+        Alert.alert('Update could not start', message);
+      } finally {
+        updateRunning.current = false;
+      }
+    })();
+  }
+  function updateHub() {
+    if (!release.hub.downloadUrl || release.hub.versionCode === null) {
+      Alert.alert('No published hub update', 'Refresh the list or check again after a new APK is published.');
+      return;
+    }
+    if (!isNewerVersion(installedHubCode, release.hub.versionCode)) {
+      Alert.alert('App 00 is up to date', 'This installation already has the latest published Android build.');
+      return;
+    }
+    beginUpdate({ id: 'app-00', downloadUrl: release.hub.downloadUrl,
+      versionCode: release.hub.versionCode, sizeBytes: release.hub.fileSize });
+  }
+  function updateApp(item: AvailableApp) {
     if (!item.downloadUrl) return;
-    const url = item.downloadUrl;
-    Alert.alert('Download Android test app', 'The browser will download the APK. Android will ask for permission before you can install it.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Continue', onPress: () => {
-        void Linking.openURL(url).catch(() => Alert.alert('Could not open download', 'Check your internet connection.'));
-      } },
-    ]);
+    beginUpdate({ id: item.id, downloadUrl: item.downloadUrl,
+      versionCode: item.versionCode, sizeBytes: item.fileSize });
   }
   function releasesPage() {
     void Linking.openURL(RELEASE_PAGE_URL).catch(() => Alert.alert('Unavailable', 'Please try again.'));
@@ -128,6 +194,27 @@ export default function HubScreen() {
             <View><Text style={[styles.statNumber, { color: palette.text }]}>03</Text><Text style={[styles.statLabel, { color: palette.secondary }]}>Created</Text></View>
             <View><Text style={[styles.statNumber, { color: palette.text }]}>{ready.toString().padStart(2, '0')}</Text><Text style={[styles.statLabel, { color: palette.secondary }]}>Downloads</Text></View>
           </View>
+        </Frosted>
+
+        <Frosted palette={palette}>
+          <View style={styles.row}>
+            <View style={[styles.icon, { backgroundColor: '#506FD0' }]}><Text style={styles.iconText}>↻</Text></View>
+            <View style={styles.appMeta}>
+              <Text style={[styles.appName, { color: palette.text }]}>Update App 00</Text>
+              <Text style={[styles.small, { color: palette.secondary }]}>
+                Current v{Application.nativeApplicationVersion ?? 'unknown'} ·
+                Latest v{release.hub.version ?? 'checking'}
+              </Text>
+            </View>
+            <Pill label={hubHasUpdate ? 'Update' : 'Hub'} palette={palette} highlight={hubHasUpdate} />
+          </View>
+          <Text style={[styles.description, { color: palette.secondary }]}>
+            Check for updates here. When available, the APK downloads privately in app cache with a progress bar,
+            then Android opens the installation confirmation automatically.
+          </Text>
+          <Action label={hubHasUpdate ? '↻ Update App 00' : 'Check App 00 updates'} palette={palette}
+            primary disabled={updateRunning.current} onPress={updateHub} />
+          {update?.id === 'app-00' && <DownloadProgressBar progress={update.progress} phase={update.phase} palette={palette} />}
         </Frosted>
 
         <View style={[styles.headerRow, { paddingHorizontal: 5, marginTop: 10 }]}>
@@ -182,10 +269,12 @@ export default function HubScreen() {
                   <Action label="Open" palette={palette} onPress={() => { void openApp(app); }} />
                 </View>}
                 <View style={{ flex: 1 }}>
-                  <Action label={installed[app.id] ? 'Get latest' : 'Download APK'} palette={palette}
-                    primary disabled={!available} onPress={() => download(latest)} />
+                  <Action label={installed[app.id] ? '↻ Update' : 'Install'} palette={palette}
+                    primary disabled={!available || updateRunning.current}
+                    onPress={() => updateApp(latest)} />
                 </View>
               </View>
+              {update?.id === app.id && <DownloadProgressBar progress={update.progress} phase={update.phase} palette={palette} />}
               {!available && <Text style={[styles.small, { color: palette.secondary }]}>No published APK yet. Refresh after the release is uploaded.</Text>}
             </Frosted>
           );
@@ -202,10 +291,11 @@ export default function HubScreen() {
           </View>
         </Frosted>
         <View style={styles.footer}>
+          {!!updateMessage && <Text style={[styles.description, { color: palette.text }]}>{updateMessage}</Text>}
           <Text style={[styles.eyebrow, { color: palette.accent }]}>LATEST RELEASES</Text>
           <Text style={[styles.small, { color: palette.secondary }]}>{message}</Text>
           <Text style={[styles.small, { color: palette.secondary }]}>
-            Test APKs are downloaded through your browser and installed only with your approval. Version labels show the latest published build, not the version installed on your phone.
+            APKs are downloaded only into private temporary cache, not Downloads. Android still requires your approval to install. App 01/02 installed versions cannot be reliably read by this Hub yet.
           </Text>
           <Action label="View releases" onPress={releasesPage} palette={palette} />
         </View>
@@ -247,5 +337,9 @@ const styles = StyleSheet.create({
   action: { borderWidth: 1, borderRadius: 15, minHeight: 49, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 15 },
   primary: { backgroundColor: '#BDD7FF', borderColor: '#E5F0FF' },
   actionText: { fontSize: 13, fontWeight: '800' },
+  progressWrap: { gap: 8, paddingTop: 2 },
+  progressLabel: { fontWeight: '700', fontSize: 12, flexShrink: 1 },
+  progressTrack: { height: 11, borderWidth: 1, borderRadius: 8, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 8, backgroundColor: '#8DB9FF' },
   footer: { paddingHorizontal: 12, paddingTop: 15, gap: Spacing.two },
 });

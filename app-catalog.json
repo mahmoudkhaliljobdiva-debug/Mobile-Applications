@@ -5,8 +5,8 @@
     {
       "id": "app-00",
       "name": "Mobile Apps Hub",
-      "version": "1.1.0",
-      "versionCode": 2,
+      "version": "1.2.0",
+      "versionCode": 3,
       "apkAsset": "app-00-hub.apk"
     },
     {

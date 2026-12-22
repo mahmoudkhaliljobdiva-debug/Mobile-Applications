@@ -2,7 +2,7 @@
   "expo": {
     "name": "Photo Resizer",
     "slug": "app-01",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "app01",
@@ -18,7 +18,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.mahmoudkhalil.photoresizer",
-      "versionCode": 1,
+      "versionCode": 2,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",
@@ -63,12 +63,22 @@
             "enabled": false
           }
         }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Access selected photos to save edits.",
+          "savePhotosPermission": "Allow Photo Resizer to save edited pictures.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Resize photos privately on your device and export JPEG or PNG copies."
+    "description": "Offline resize, smart compression, shape crops, touch-drawn freeform cuts and transparent PNG exports."
   }
 }

@@ -1,50 +1,55 @@
-# Photo Resizer - app-01
+# App 01 — Photo Studio / Photo Resizer
 
-The first application in the 30-app portfolio. An Android-first, offline photo resizer built with Expo SDK 57, Expo Router, and strict TypeScript.
+**Release 1.1.0 — Enhanced editor**. Independently installable React Native / Expo SDK 57 / TypeScript application.
+
+The repository architecture is unchanged:
+- app-00: Main Hub and Unit Converter
+- app-01: Photo Resizer (this app)
+- app-02: PDF Studio
+- shared: @mobile-apps/core
+All four npm workspaces remain independently buildable; Photo Resizer continues to use shared design tokens.
 
 ## Features
 
-- System photo picker; originals remain unchanged.
-- Proportional custom width (1-4096 px) and 640/1080/1920 presets.
-- Bounded output allocation (16 megapixels maximum).
-- JPEG quality selection or PNG with transparency.
-- Preview and Android share-sheet export.
-- Light/dark theme, safe areas, keyboard scrolling, loading and error states.
+- One-tap Android image picker, original dimensions, file size and original orientation.
+- Resize by desired width or 25/50/75/100% presets; aspect ratio preserved.
+- JPEG, PNG and WebP for rectangular output; JPEG/WebP quality presets.
+- Smart file-size target: 500 KB, 1 MB, 2 MB, 5 MB, or custom 20–10240 KB, with quality and dimension optimization.
+- Crops: free rectangle, square, circle, oval, rounded rectangle, triangle, diamond, hexagon, star and heart.
+- Touch-drawn **Custom Cut**: draw an outline, close it, undo the last part of the stroke or clear.
+- Move or pinch a selection; zoom and center buttons; 90° rotation.
+- PNG transparent mask output for shapes, including custom drawn cuts.
+- Before/after preview; true measured output size and savings (may be negative if PNG is larger).
+- Save to the gallery with write-only permission or export to another app through Share.
+- All processing on-device; originals stay untouched. No server, tracking or account.
 
-Photos and exports are temporary cache files until exported to a destination chosen in the share sheet. There is no persistent history, server, account, analytics, or advertising. Closing the app starts a fresh session.
+## Important constraints
 
-## Development and checks
+- The app does **not** promise mathematically lossless JPEG/WebP compression or guarantee a chosen target KB/MB.
+- For transparency, nonrectangular crops always export PNG; target-size mode applies to JPEG/WebP rectangles only.
+- Output is bounded: rectangular edits at most 12 megapixels, masked crops at most 8 megapixels, width up to 4096 px. Very large images can hit device memory limits.
+- Touch drawing closes when the user explicitly taps **Close path**; the drawn outline is not automatic AI background removal.
+- Android SVG masks are rasterized by react-native-view-shot for exporting transparent PNGs. Appearance and alpha need **physical Android testing**, particularly on older devices. Hidden capture surfaces must be confirmed on a device before Play publication.
+- Some outputs are temporary until saved or shared. Gallery permission must be granted to save.
+- The first public store build needs distinct production signing, screenshots, privacy and quality review.
 
-Requires Node 22.13 or newer.
+## Development
 
-```sh
-cd ..
-npm ci
-cd app-01
-npm start
-npm run typecheck
-npm run lint
-npm test
-npm run doctor
-npm run check:dependencies
-npm run export:android
-```
+Run from repository root with Node 22:
 
-On PowerShell systems with script restrictions, use npm.cmd and npx.cmd.
+`npm install`
 
-## Android builds
+From app-01:
 
-Provisional identity: Photo Resizer, com.mahmoudkhalil.photoresizer, version 1.0.0, versionCode 1. Confirm the package before the first Play upload; it becomes permanent for that listing.
+`npx expo start`
 
-Production profile produces a Play Store AAB; preview profile produces an APK for device testing. No signing key or EAS project ID is committed. EAS account login, project linkage and Android signing must be configured before a native build.
+Check:
 
-```sh
-npx eas-cli@24.10.0 login
-npx eas-cli@24.10.0 init
-npm run build:android
-npx eas-cli@24.10.0 build --platform android --profile preview
-```
+`npm run typecheck && npm run lint && npm test`
 
-Cloud builds upload the shared workspace to Expo. Source/assets upload has been authorized. The latest production attempt stopped because no Expo account is logged in. No AAB or APK has been generated; an Android JS bundle is not a signed app.
+Android CI builds app-00, app-01 and app-02, then publishes an Android test prerelease:
+https://github.com/mahmoudkhaliljobdiva-debug/Mobile-Applications/releases/tag/mobile-apps-testing-v1
 
-See RELEASE.md for remaining release checks. No physical-device test has been performed.
+Test app-01 on your Samsung A52s with portrait / landscape images, a transparent PNG and a large camera photo. Verify every crop shape and custom-drawn outline, gallery save, before/after, share, target size, rotate, both themes, permission denial, cancellation, airplane mode and cold relaunch.
+
+Native builds and CI passing **do not substitute for physical-device testing**.

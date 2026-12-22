@@ -237,12 +237,10 @@ export default function PhotoResizer() {
               <Chip label="Original" selected={before} onPress={()=>setBefore(true)} palette={palette}/>
               <Chip label="Result" selected={!before} onPress={()=>setBefore(false)} palette={palette}/>
             </View>}
-            {output&&!before ?
-              <Image source={{uri:output.uri}} resizeMode="contain" style={styles.outputImage}/>:
-              output&&before ? <Image source={{uri:original?.uri}} resizeMode="contain" style={styles.outputImage}/>:
-                <ShapeCanvas photo={working} mode={mode} chosen={chosen} setChosen={(v)=>{setChosen(v);changed();}}
-                  points={points} setPoints={(v)=>{setPoints(v);setOutput(null);}}
-                  closed={closed} setClosed={setClosed} maskRef={maskRef} accent={palette.accent}/>}
+            <ShapeCanvas photo={working} mode={mode} chosen={chosen} setChosen={(v)=>{setChosen(v);changed();}}
+              points={points} setPoints={(v)=>{setPoints(v);setOutput(null);}}
+              closed={closed} setClosed={setClosed} maskRef={maskRef} accent={palette.accent}/>
+            {output&&<Image source={{uri:before?original?.uri:output.uri}} resizeMode="contain" style={styles.outputImage}/>}
             <Text style={[styles.muted,{color:palette.subtext}]}>
               {output&&!before?output.width+' × '+output.height+' px · '+formatBytes(output.bytes):
                 output&&before?'Original · '+original?.width+' × '+original?.height+' px':
@@ -365,7 +363,7 @@ const styles=StyleSheet.create({
   heading:{fontSize:39,fontWeight:'800',letterSpacing:-1.6},
   description:{fontSize:14,lineHeight:21},
   card:{overflow:'hidden',borderRadius:26,borderWidth:1},
-  cardBody:{padding:16,gap:14},
+  cardBody:{padding:16,gap:Spacing.two+6},
   bigIcon:{width:64,height:64,borderRadius:19,alignItems:'center',justifyContent:'center'},
   bigIconText:{fontWeight:'800',fontSize:34,color:'#FFF'},
   sectionRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},

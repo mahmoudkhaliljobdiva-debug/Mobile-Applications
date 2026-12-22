@@ -100,7 +100,7 @@ export function outputDimensions(
   if (fullCropWidth < 1 || fullCropHeight < 1 || desiredWidth < 1 || desiredWidth > 4096) return null;
   const width = Math.min(Math.round(desiredWidth), Math.round(fullCropWidth));
   const height = Math.max(1, Math.round(width * fullCropHeight / fullCropWidth));
-  if (width * height > maxPixels) return null;
+  if (width * height > maxPixels || height > 4096) return null;
   return { width, height };
 }
 export function formatBytes(bytes?: number | null): string {

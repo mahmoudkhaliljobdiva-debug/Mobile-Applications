@@ -1,7 +1,7 @@
 {
   "name": "app-01",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "dependencies": {
     "@mobile-apps/core": "1.0.0",
     "expo": "~57.0.24",
@@ -22,7 +22,13 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-web": "~0.21.0",
-    "react-native-worklets": "0.10.1"
+    "react-native-worklets": "0.10.1",
+    "expo-blur": "~57.0.3",
+    "expo-linear-gradient": "~57.0.2",
+    "expo-media-library": "~57.0.6",
+    "react-native-svg": "15.15.4",
+    "react-native-view-shot": "5.1.0",
+    "expo-file-system": "~57.0.7"
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
@@ -42,7 +48,8 @@
     "check:dependencies": "expo install --check",
     "doctor": "expo-doctor",
     "build:android": "npx eas-cli@24.10.0 build --platform android --profile production",
-    "export:android": "expo export --platform android"
+    "export:android": "expo export --platform android",
+    "build:apk": "npx eas-cli@24.10.0 build --platform android --profile preview"
   },
   "private": true
 }

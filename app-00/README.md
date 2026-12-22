@@ -1,11 +1,15 @@
-# Unit Converter (app-00)
+# Mobile Apps Hub (app-00)
 
-Reference app for the 30-app portfolio. Eight offline categories: length, mass, temperature, area, volume, speed, time and data storage. Includes unit selection, swapping, decimal/comma input, negative temperatures above absolute zero, validation and twelve-significant-digit display formatting.
+App-00 is now the installable Android apps hub with the original Unit Converter preserved in /converter.
+Workspace architecture remains app-00 + app-01 + app-02 + shared (@mobile-apps/core), and applications do not import from one another.
 
-Conversions stay in src/utils/conversion.ts. UI comes from @mobile-apps/core. No persistent history, account, network service, analytics or advertising is implemented; closing the app resets the current selection.
+App-00 uses a glass-style UI, Android app-scheme visibility queries, and the GitHub Releases API to display latest test APKs.
+The stable prerelease tag is mobile-apps-testing-v1; version labels are sourced from its app-catalog.json asset.
+Android must explicitly approve browser APK installation. App-00 does not silently install, update, or read other package versions.
+Unit Converter continues functioning fully offline. The test hub can open independently installed app-01 and app-02 through their scheme URLs.
 
-Install at mobile-apps with npm ci, then run npx expo start from app-00. TypeScript, lint, tests, Expo Doctor, dependency validation and Android export have npm scripts.
+Source versions: app-00 1.1.0, app-01 1.0.0, app-02 1.0.0. Production requires stable signing and Play Store release review.
+Test release page: https://github.com/mahmoudkhaliljobdiva-debug/Mobile-Applications/releases/tag/mobile-apps-testing-v1
 
-Identity: Unit Converter, slug app-00, com.mahmoudkhalil.unitconverter, version 1.0.0, versionCode 1. Production EAS profile produces an AAB; preview produces an APK. Log into the intended Expo account and link this app to its own EAS project before building. Never reuse app-01's EAS project ID or signing identity.
-
-Galaxy A52s checks: 1 mile = 1609.344 meters; 0 Celsius = 32 Fahrenheit; -40 Celsius = -40 Fahrenheit; 1 kB = 1000 bytes; 1 KiB = 1024 bytes. Swap and verify the reverse result. Try decimal/comma input, blank input, invalid pasted text, negative length and below-absolute-zero temperature. Check all categories, large fonts, light/dark theme, keyboard scrolling, airplane mode and relaunch.
+From the repository root, run npm install, then cd app-00 and npx expo start.
+Use test photos and PDFs; preview APKs are signed for testing and are not Play Store releases.

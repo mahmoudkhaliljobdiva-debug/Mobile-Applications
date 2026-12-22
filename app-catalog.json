@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "channel": "android-test",
+  "apps": [
+    {
+      "id": "app-00",
+      "name": "Mobile Apps Hub",
+      "version": "1.1.0",
+      "versionCode": 2,
+      "apkAsset": "app-00-hub.apk"
+    },
+    {
+      "id": "app-01",
+      "name": "Photo Resizer",
+      "version": "1.1.0",
+      "versionCode": 2,
+      "apkAsset": "app-01-photo-resizer.apk"
+    },
+    {
+      "id": "app-02",
+      "name": "PDF Studio",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "apkAsset": "app-02-pdf-studio.apk"
+    }
+  ]
+}

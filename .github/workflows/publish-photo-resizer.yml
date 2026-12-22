@@ -1,0 +1,45 @@
+name: Publish updated Photo Resizer test APK
+
+on:
+  push:
+    branches: [feature/app-00-hub]
+    paths: ['.github/workflows/publish-photo-resizer.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish-photo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout version catalog
+        uses: actions/checkout@v4
+      - name: Obtain freshly built Photo Resizer APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          for attempt in $(seq 1 65); do
+            if gh run download 51039384338 --name test-apk-app-01 --dir release; then
+              break
+            fi
+            echo "APK artifact is not ready yet (attempt $attempt)."
+            sleep 15
+          done
+          test -s release/app-01-photo-resizer.apk
+          unzip -tqq release/app-01-photo-resizer.apk
+      - name: Publish only Photo Resizer and current catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view mobile-apps-testing-v1 >/dev/null
+          gh release upload mobile-apps-testing-v1 \
+            release/app-01-photo-resizer.apk \
+            app-catalog.json --clobber

@@ -2,15 +2,15 @@
   "expo": {
     "name": "Mobile Apps Hub",
     "slug": "app-00",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "scheme": "app00",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
-    "description": "Your mobile tools in one hub. Explore, open and download the latest test versions of independent apps, with a built-in offline unit converter.",
+    "description": "Glass mobile app hub with an offline unit converter, in-app test APK updates with progress, and Android installer handoff.",
     "android": {
       "package": "com.mahmoudkhalil.unitconverter",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#122241",
@@ -26,6 +26,9 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
+      ],
+      "permissions": [
+        "android.permission.REQUEST_INSTALL_PACKAGES"
       ]
     },
     "web": {

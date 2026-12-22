@@ -1,0 +1,48 @@
+name: Build App 00 Update Preview APK
+
+on:
+  push:
+    branches: [feature/app-00-update-progress]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-app-00:
+    name: Validate and build updated Android Hub
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install workspace packages
+        run: npm install --no-audit --no-fund
+      - name: Validate TypeScript
+        run: npm run typecheck --workspace app-00
+      - name: Lint
+        run: npm run lint --workspace app-00
+      - name: Unit tests
+        run: npm test --workspace app-00
+      - name: Prebuild standalone Android app
+        working-directory: app-00
+        run: npx expo prebuild --platform android --non-interactive --no-install
+      - name: Build preview APK (existing install signature may not match)
+        working-directory: app-00/android
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Save APK for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-00-update-preview
+          path: app-00/android/app/build/outputs/apk/release/*.apk
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,83 @@
+name: Publish verified Photo Resizer test update
+on:
+  push:
+    branches: [feature/app-01-glass-ui]
+    paths: ['.github/workflows/publish-app01-verified.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mobile-apps-test-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: '52905678486'
+      EXPECTED_HEAD: 'b0778b653064164e3ee0a660c6aad010ee97e170'
+      TAG: mobile-apps-testing-v1
+    steps:
+      - name: Wait for the validated v1.2.0 build
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$RUN" --json headSha --jq .headSha)" = "$EXPECTED_HEAD"
+          gh run watch "$RUN" --exit-status --interval 15
+          mkdir -p new old publish
+          gh run download "$RUN" --name photo-resizer-preview-v1.2.0 --dir new
+          test -s new/app-01-photo-resizer-v1.2.0.apk
+      - name: Verify prior APK and safe in-place update
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --pattern app-01-photo-resizer.apk --pattern app-catalog.json --dir old
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          aapt="$build_tools/aapt"
+          signer="$build_tools/apksigner"
+          test -x "$aapt"
+          test -x "$signer"
+          apk=new/app-01-photo-resizer-v1.2.0.apk
+          unzip -tqq "$apk"
+          old_info="$("$aapt" dump badging old/app-01-photo-resizer.apk | sed -n '1p')"
+          new_info="$("$aapt" dump badging "$apk" | sed -n '1p')"
+          echo "Previous: $old_info"
+          echo "New: $new_info"
+          grep -F "name='com.mahmoudkhalil.photoresizer'" <<<"$old_info"
+          grep -F "name='com.mahmoudkhalil.photoresizer'" <<<"$new_info"
+          grep -F "versionCode='3'" <<<"$new_info"
+          grep -F "versionName='1.2.0'" <<<"$new_info"
+          old_code="$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<<"$old_info")"
+          test "$old_code" -lt 3
+          jq -e --argjson oldCode "$old_code" '.apps | any(.id == "app-01" and .apkAsset == "app-01-photo-resizer.apk" and .versionCode == $oldCode)' old/app-catalog.json
+          "$signer" verify --print-certs old/app-01-photo-resizer.apk > old/cert.txt
+          "$signer" verify --print-certs "$apk" > new/cert.txt
+          grep 'certificate SHA-256 digest:' old/cert.txt | sort > old/digests.txt
+          grep 'certificate SHA-256 digest:' new/cert.txt | sort > new/digests.txt
+          test -s old/digests.txt
+          test -s new/digests.txt
+          if ! diff -q old/digests.txt new/digests.txt; then
+            echo "::error::Signing certificate differs from the installed test release. Keep the existing Hub download unchanged; device migration or the original signing key is needed."
+            exit 1
+          fi
+          cp "$apk" publish/app-01-photo-resizer.apk
+          jq '(.apps[] | select(.id == "app-01")) |= (.name = "Photo Resizer & Compressor" | .version = "1.2.0" | .versionCode = 3)' old/app-catalog.json > publish/app-catalog.json
+      - name: Publish APK then matching catalog (only App 01)
+        run: |
+          set -euo pipefail
+          mkdir -p current
+          gh release download "$TAG" --pattern app-01-photo-resizer.apk --pattern app-catalog.json --dir current
+          cmp old/app-01-photo-resizer.apk current/app-01-photo-resizer.apk
+          cmp old/app-catalog.json current/app-catalog.json
+          gh release upload "$TAG" publish/app-01-photo-resizer.apk --clobber
+          if ! gh release upload "$TAG" publish/app-catalog.json --clobber; then
+            echo "::error::Catalog upload failed; attempting to restore previous APK and catalog."
+            gh release upload "$TAG" old/app-01-photo-resizer.apk old/app-catalog.json --clobber
+            exit 1
+          fi
+          mkdir -p verified
+          gh release download "$TAG" --pattern app-01-photo-resizer.apk --pattern app-catalog.json --dir verified
+          cmp publish/app-01-photo-resizer.apk verified/app-01-photo-resizer.apk
+          cmp publish/app-catalog.json verified/app-catalog.json
+          echo 'Verified Photo Resizer v1.2.0 APK and catalog published.' >> "$GITHUB_STEP_SUMMARY"

@@ -2,6 +2,7 @@ name: Photo Resizer preview
 on:
   push:
     branches: [feature/app-01-glass-ui]
+    paths: ['app-01/**', 'shared/**', 'package.json', 'package-lock.json']
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,8 +1,11 @@
-# Photo Resizer release notes — v1.1.0
+# Photo Resizer & Compressor — v1.2.0
 
-VersionCode: 2; package: com.mahmoudkhalil.photoresizer (unchanged).
-Adds translucent glass mobile editor, image information, smart target-size compression, resize-by-percent, JPEG/PNG/WebP, shape crop set, finger-drawn custom freeform crop, crop controls, rotation, before/after comparison, gallery save and sharing.
+VersionCode: 3; package: com.mahmoudkhalil.photoresizer (unchanged).
 
-See README.md for feature scope, technical limits, and the explicit Galaxy A52s hardware test checklist. Local previews, CI and Gradle builds are not proof of correctly functioning custom SVG masking or transparent alpha on a physical device.
+- Search-friendly store title, new indigo/cyan glass visual system and an app-specific home with quick tools.
+- Focused Resize, Compress, Crop and Convert tabs; a quality slider, fixed export bar, and original/result preview.
+- Session-based system, light and dark appearance controls.
+- Batch resize and format conversion for up to 12 photos at a time, with individual results and gallery save.
+- Existing smart target-size processing and transparent shape/freehand crops retained.
 
-Google Play release still requires production signing, full policy review, assets, screenshots, Data Safety declaration, and human approval.
+Store listing: see STORE_LISTING.md. Device testing is required for gallery permission, SVG mask alpha, batch memory, rotation and export. Production signing and Play Console policy review are not complete.

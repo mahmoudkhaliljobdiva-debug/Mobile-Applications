@@ -1,6 +1,6 @@
-# App 01 — Photo Studio / Photo Resizer
+# App 01 — Photo Resizer & Compressor
 
-**Release 1.1.0 — Enhanced editor**. Independently installable React Native / Expo SDK 57 / TypeScript application.
+**Release 1.2.0 — Glass editor redesign**. Independently installable React Native / Expo SDK 57 / TypeScript application.
 
 The repository architecture is unchanged:
 - app-00: Main Hub and Unit Converter
@@ -10,6 +10,9 @@ The repository architecture is unchanged:
 All four npm workspaces remain independently buildable; Photo Resizer continues to use shared design tokens.
 
 ## Features
+
+- Dedicated home tools, focused editing tabs, pinned export, original/result preview, and session appearance controls.
+- Batch resize and format conversion for up to 12 selected photos, with individual results and gallery save.
 
 - One-tap Android image picker, original dimensions, file size and original orientation.
 - Resize by desired width or 25/50/75/100% presets; aspect ratio preserved.

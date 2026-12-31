@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adjustedBounds, INITIAL_BOUNDS, selectionBounds, shapePath, outputDimensions,
-  formatBytes, pathClosed, normalizedInput, resizeSelection } from '../src/utils/crop.ts';
+  formatBytes, pathClosed, normalizedInput, resizeSelection, safeFullWidth } from '../src/utils/crop.ts';
 
 test('adjusted selection remains in normalized image bounds', () => {
   const b = adjustedBounds(INITIAL_BOUNDS, 9, -9, 0.5);
@@ -46,4 +46,17 @@ test('free crop dimensions can be adjusted independently', () => {
   const taller = resizeSelection(changed, 'height', 0.15);
   assert.equal(taller.width, changed.width);
   assert.ok(taller.y >= 0 && taller.y + taller.height <= 1);
+});
+
+test('safe full width bounds large landscape and portrait batches',()=>{
+  for(const [w,h] of [[6000,4000],[4000,6000],[200,10000],[96,96]]){
+    const width=safeFullWidth(w,h,4096);
+    assert.ok(width!==null);
+    const result=outputDimensions({x:0,y:0,width:1,height:1},w,h,width);
+    assert.ok(result);
+    assert.ok(result.width<=w && result.height<=4096 && result.width*result.height<=12_000_000);
+  }
+  assert.equal(safeFullWidth(600,400,1080),600);
+  assert.equal(safeFullWidth(0,1000,1080),null);
+  assert.equal(safeFullWidth(1,100000,1),null);
 });

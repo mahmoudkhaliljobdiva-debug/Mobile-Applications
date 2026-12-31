@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Photo Resizer",
+    "name": "Photo Resizer & Compressor",
     "slug": "app-01",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "app01",
@@ -12,13 +12,13 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#2563EB",
+        "backgroundColor": "#5046CF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.mahmoudkhalil.photoresizer",
-      "versionCode": 2,
+      "versionCode": 3,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",
@@ -40,7 +40,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#2563EB",
+          "backgroundColor": "#5046CF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }
@@ -68,7 +68,7 @@
         "expo-media-library",
         {
           "photosPermission": "Access selected photos to save edits.",
-          "savePhotosPermission": "Allow Photo Resizer to save edited pictures.",
+          "savePhotosPermission": "Allow Photo Resizer & Compressor to save edited pictures.",
           "granularPermissions": [
             "photo"
           ]
@@ -79,6 +79,6 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Offline resize, smart compression, shape crops, touch-drawn freeform cuts and transparent PNG exports."
+    "description": "Resize, compress, crop and convert photos directly on your device."
   }
 }

@@ -16,9 +16,9 @@ export const RELEASE_API_URL = 'https://api.github.com/repos/' + REPOSITORY + '/
 export const RELEASE_PAGE_URL = 'https://github.com/' + REPOSITORY + '/releases/tag/' + TEST_RELEASE_TAG;
 export const APP_CATALOG: AppInfo[] = [
   {
-    id: 'app-01', name: 'Photo Resizer', subtitle: 'Photos · Private & offline',
+    id: 'app-01', name: 'Photo Resizer & Compressor', subtitle: 'Photos · Private & offline',
     icon: '◈', scheme: 'app01://', apkAsset: 'app-01-photo-resizer.apk',
-    version: '1.0.0', versionCode: 1, details: 'Resize and export photos.',
+    version: '1.0.0', versionCode: 1, details: 'Resize, compress, crop and convert photos.',
   },
   {
     id: 'app-02', name: 'PDF Studio', subtitle: 'Documents · PDF tools',

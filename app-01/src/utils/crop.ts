@@ -123,3 +123,15 @@ export function normalizedInput(input: string): number | null {
   const n = Number(input.trim());
   return n > 0 && n <= 4096 ? n : null;
 }
+
+/** Find the largest requested full-image width that fits the native export bounds. */
+export function safeFullWidth(imageWidth:number,imageHeight:number,requested:number,maxPixels=12_000_000):number|null {
+  if (![imageWidth,imageHeight,requested,maxPixels].every(Number.isFinite) || imageWidth<1 || imageHeight<1 || requested<1 || maxPixels<1) return null;
+  let lo=1,hi=Math.floor(Math.min(4096,imageWidth,requested)),best=0;
+  while(lo<=hi){
+    const mid=Math.floor((lo+hi)/2);
+    const height=Math.max(1,Math.round(mid*imageHeight/imageWidth));
+    if(height<=4096 && mid*height<=maxPixels){best=mid;lo=mid+1;}else{hi=mid-1;}
+  }
+  return best||null;
+}
